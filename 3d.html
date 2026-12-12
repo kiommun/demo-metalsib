@@ -1,0 +1,2107 @@
+<!DOCTYPE html>
+<html lang="ru" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>МеталлСибСервис — Металлообработка, ремонт, 3D-сканирование и 3D-печать в Новосибирске</title>
+
+  <!-- Google Fonts: Oswald (индустриальные заголовки), Golos Text (основной UI), IBM Plex Mono (цифры, цены, допуски) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Oswald', 'sans-serif'],
+            sans: ['Golos Text', 'sans-serif'],
+            mono: ['IBM Plex Mono', 'monospace'],
+          },
+          colors: {
+            graphite: {
+              950: '#0C0E12',
+              900: '#111317',
+              800: '#1A1D24',
+              700: '#262A34',
+              600: '#373D4B',
+            },
+            concrete: {
+              50: '#FFFFFF',
+              100: '#F3F4F6',
+              200: '#E5E7EB',
+              300: '#D1D5DB',
+            },
+            plasma: {
+              500: '#FF4D00',
+              600: '#E04300',
+              400: '#FF6B2B',
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Базовые инженерные стили */
+    :root {
+      --bg-dark: #111317;
+      --bg-panel: #1A1D24;
+      --accent: #FF4D00;
+      --border-light: #E2E5EA;
+      --border-dark: rgba(255, 255, 255, 0.1);
+    }
+
+    body {
+      font-family: 'Golos Text', sans-serif;
+      background-color: #F3F4F6;
+      color: #111317;
+      overflow-x: hidden;
+    }
+
+    /* Тонкая инженерная сетка на светлом фоне */
+    .bg-blueprint-light {
+      background-image:
+        linear-gradient(to right, rgba(17, 19, 23, 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(17, 19, 23, 0.045) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+
+    /* Тонкая инженерная сетка на темном фоне */
+    .bg-blueprint-dark {
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+
+    /* Переходы между страницами */
+    .page-view {
+      display: none;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1), transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .page-view.active {
+      display: block;
+      animation: pageEnter 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes pageEnter {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Плавное появление при скролле */
+    .reveal {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Анимация лазерного луча 3D-сканера */
+    @keyframes scanSweep {
+      0%, 100% {
+        transform: translateY(0px);
+      }
+      50% {
+        transform: translateY(205px);
+      }
+    }
+    .laser-beam {
+      animation: scanSweep 3.8s ease-in-out infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 0.35; }
+      50% { opacity: 1; }
+    }
+    .scan-dot {
+      animation: pulseDot 2s ease-in-out infinite;
+    }
+
+    /* Тактильный hover для индустриальных карточек */
+    .industrial-card {
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .industrial-card:hover {
+      transform: translateY(-3px);
+      border-color: #FF4D00;
+      box-shadow: 0 14px 30px -12px rgba(17, 19, 23, 0.14);
+    }
+
+    /* Стилизация скроллбара */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #1A1D24;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #373D4B;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #FF4D00;
+    }
+
+    /* Печать (для прайса и карточки предприятия) */
+    @media print {
+      header, footer, .no-print, #toast-container, #service-modal {
+        display: none !important;
+      }
+      body {
+        background: #FFFFFF !important;
+        color: #000000 !important;
+      }
+      .page-view.active {
+        display: block !important;
+        opacity: 1 !important;
+        transform: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-plasma-500 selection:text-white flex flex-col min-h-screen">
+
+  <!-- =========================================================
+       ШАПКА САЙТА (ЗАКРЕПЛЕННАЯ, АДАПТИВНАЯ)
+       ========================================================= -->
+  <header class="sticky top-0 z-40 bg-graphite-900/95 backdrop-blur-md border-b border-white/10 text-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-18 py-3 gap-3">
+
+        <!-- Левая часть: Логотип + Бейдж рейтинга -->
+        <div class="flex items-center gap-4 min-w-0">
+          <button onclick="navigateTo('home')" class="flex items-center gap-3 text-left group focus:outline-none">
+            <!-- Геометрическая инженерная иконка -->
+            <div class="w-10 h-10 rounded bg-graphite-800 border border-white/15 flex items-center justify-center relative overflow-hidden group-hover:border-plasma-500 transition-colors shrink-0">
+              <svg class="w-6 h-6 text-plasma-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2" />
+                <circle cx="12" cy="12" r="3.5" />
+                <line x1="12" y1="2" x2="12" y2="8.5" />
+                <line x1="12" y1="15.5" x2="12" y2="22" />
+              </svg>
+            </div>
+            <div class="leading-tight">
+              <div class="font-display font-bold text-lg sm:text-xl tracking-wider uppercase text-white group-hover:text-plasma-400 transition-colors">
+                МЕТАЛЛСИБСЕРВИС
+              </div>
+              <div class="font-mono text-[10px] sm:text-[11px] text-gray-400 tracking-wide uppercase">
+                Производство • Ремонт • 3D
+              </div>
+            </div>
+          </button>
+
+          <!-- Бейдж доверия (кликабельный -> отзывы) -->
+          <button onclick="goToReviews()" title="Перейти к отзывам клиентов" class="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-graphite-800 border border-white/10 hover:border-plasma-500/60 transition-colors text-xs">
+            <span class="font-mono font-semibold text-white">5.0</span>
+            <span class="text-plasma-500 text-sm leading-none">★</span>
+            <span class="text-gray-400">· 15 оценок</span>
+          </button>
+        </div>
+
+        <!-- Центральная навигация (Desktop) -->
+        <nav class="hidden lg:flex items-center gap-1" aria-label="Основная навигация">
+          <button data-nav="home" onclick="navigateTo('home')" class="nav-link px-3 py-2 rounded text-sm font-medium transition-colors text-gray-300 hover:text-white hover:bg-white/5">
+            Главная
+          </button>
+          <button data-nav="catalog" onclick="navigateTo('catalog')" class="nav-link px-3 py-2 rounded text-sm font-medium transition-colors text-gray-300 hover:text-white hover:bg-white/5">
+            Каталог услуг
+          </button>
+          <button data-nav="price" onclick="navigateTo('price')" class="nav-link px-3 py-2 rounded text-sm font-medium transition-colors text-gray-300 hover:text-white hover:bg-white/5">
+            Прайс-лист (Опт)
+          </button>
+          <button data-nav="kp" onclick="navigateTo('kp')" class="nav-link px-3 py-2 rounded text-sm font-medium transition-colors text-gray-300 hover:text-white hover:bg-white/5 inline-flex items-center gap-1.5">
+            <span>Запрос КП</span>
+            <span id="nav-kp-badge" class="hidden font-mono text-[11px] font-semibold px-1.5 py-0.5 rounded bg-plasma-500 text-white leading-none">0</span>
+          </button>
+          <button data-nav="company" onclick="navigateTo('company')" class="nav-link px-3 py-2 rounded text-sm font-medium transition-colors text-gray-300 hover:text-white hover:bg-white/5">
+            Карточка предприятия
+          </button>
+        </nav>
+
+        <!-- Правая часть: Телефон + CTA + Мобильное меню -->
+        <div class="flex items-center gap-3">
+          <a href="tel:+73832094518" class="hidden md:flex flex-col items-end leading-tight hover:text-plasma-400 transition-colors">
+            <span class="font-mono text-sm font-semibold text-white">+7 (383) 209-45-18</span>
+            <span class="text-[11px] text-gray-400">Пн–Пт 08:00–18:00 НСК</span>
+          </a>
+
+          <button onclick="navigateTo('kp')" class="hidden sm:inline-flex items-center gap-2 px-4 py-2.5 rounded bg-plasma-500 hover:bg-plasma-600 text-white font-display font-semibold text-sm tracking-wider uppercase transition-all shadow-lg shadow-plasma-500/20 active:scale-95">
+            <span>Запросить КП</span>
+          </button>
+
+          <!-- Кнопка мобильного меню -->
+          <button id="mobile-menu-btn" onclick="toggleMobileMenu()" class="lg:hidden p-2.5 rounded bg-graphite-800 border border-white/10 text-gray-200 hover:text-white hover:border-plasma-500 transition-colors" aria-label="Открыть меню">
+            <svg id="menu-icon-open" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+            <svg id="menu-icon-close" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Мобильное выпадающее меню -->
+    <div id="mobile-menu" class="hidden lg:hidden bg-graphite-900 border-t border-white/10 px-4 pt-3 pb-5 space-y-2">
+      <div class="flex items-center justify-between pb-2 mb-2 border-b border-white/10">
+        <button onclick="goToReviews(); toggleMobileMenu();" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-graphite-800 border border-white/10 text-xs">
+          <span class="font-mono font-semibold text-white">5.0</span>
+          <span class="text-plasma-500">★</span>
+          <span class="text-gray-400">· 15 оценок</span>
+        </button>
+        <a href="tel:+73832094518" class="font-mono text-sm font-semibold text-white">+7 (383) 209-45-18</a>
+      </div>
+      <button data-nav-mobile="home" onclick="navigateTo('home'); toggleMobileMenu();" class="block w-full text-left px-3 py-2.5 rounded text-sm font-medium text-gray-200 hover:bg-white/5">Главная</button>
+      <button data-nav-mobile="catalog" onclick="navigateTo('catalog'); toggleMobileMenu();" class="block w-full text-left px-3 py-2.5 rounded text-sm font-medium text-gray-200 hover:bg-white/5">Каталог услуг</button>
+      <button data-nav-mobile="price" onclick="navigateTo('price'); toggleMobileMenu();" class="block w-full text-left px-3 py-2.5 rounded text-sm font-medium text-gray-200 hover:bg-white/5">Прайс-лист (Опт)</button>
+      <button data-nav-mobile="kp" onclick="navigateTo('kp'); toggleMobileMenu();" class="flex items-center justify-between w-full text-left px-3 py-2.5 rounded text-sm font-medium text-gray-200 hover:bg-white/5">
+        <span>Запрос КП</span>
+        <span id="mobile-kp-badge" class="hidden font-mono text-xs font-semibold px-2 py-0.5 rounded bg-plasma-500 text-white">0</span>
+      </button>
+      <button data-nav-mobile="company" onclick="navigateTo('company'); toggleMobileMenu();" class="block w-full text-left px-3 py-2.5 rounded text-sm font-medium text-gray-200 hover:bg-white/5">Карточка предприятия</button>
+      <div class="pt-2">
+        <button onclick="navigateTo('kp'); toggleMobileMenu();" class="w-full py-3 rounded bg-plasma-500 hover:bg-plasma-600 text-white font-display font-semibold tracking-wider uppercase text-sm">
+          Запросить коммерческое предложение
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       ОСНОВНОЙ КОНТЕНТ (5 СТРАНИЦ SPA)
+       ========================================================= -->
+  <main class="flex-grow">
+
+    <!-- =======================================================
+         СТРАНИЦА 1: ГЛАВНАЯ
+         ======================================================= -->
+    <section id="page-home" class="page-view active">
+
+      <!-- HERO-СЕКЦИЯ С АНИМИРОВАННЫМ ЧЕРТЕЖНЫМ CANVAS-ФОНОМ -->
+      <div class="relative bg-graphite-900 text-white overflow-hidden border-b border-white/10">
+        <!-- Canvas анимация чертежной сетки и плазменного луча -->
+        <canvas id="hero-canvas" class="absolute inset-0 w-full h-full pointer-events-none opacity-80"></canvas>
+
+        <!-- Технические метки-прицелы по углам -->
+        <div class="hidden sm:block absolute top-6 left-6 font-mono text-[11px] text-gray-500 select-none">+ X:000.00 / Y:000.00</div>
+        <div class="hidden sm:block absolute top-6 right-6 font-mono text-[11px] text-gray-500 select-none">ГОСТ 2.307-2011 · ±0.01 MM +</div>
+
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-16 lg:pt-24 lg:pb-24">
+          <div class="max-w-4xl">
+            <!-- Надзаголовок -->
+            <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded bg-graphite-800/90 border border-white/15 mb-6">
+              <span class="w-2 h-2 rounded-full bg-plasma-500 animate-pulse"></span>
+              <span class="font-mono text-xs uppercase tracking-wider text-gray-300">Новосибирск · Производственная база полного цикла</span>
+            </div>
+
+            <!-- Главный заголовок -->
+            <h1 class="font-display font-bold text-4xl sm:text-5xl lg:text-6xl uppercase tracking-tight leading-[1.06] text-white mb-6">
+              МЕТАЛЛООБРАБОТКА, РЕМОНТ<br />
+              И <span class="text-plasma-500">3D-ИНЖИНИРИНГ</span> В СИБИРИ
+            </h1>
+
+            <!-- Подзаголовок -->
+            <p class="text-base sm:text-lg lg:text-xl text-gray-300 max-w-2xl leading-relaxed mb-8">
+              Полный производственный цикл для промышленных предприятий: от высокоточного 3D-сканирования изношенной детали и реверс-инжиниринга до серийного изготовления на станках с ЧПУ и восстановления узлов спецтехники.
+            </p>
+
+            <!-- Кнопки действия -->
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 mb-12">
+              <button onclick="navigateTo('kp')" class="inline-flex items-center justify-center gap-2.5 px-7 py-4 rounded bg-plasma-500 hover:bg-plasma-600 text-white font-display font-semibold text-base tracking-wider uppercase transition-all shadow-lg shadow-plasma-500/25 active:scale-95">
+                <span>Рассчитать стоимость / КП</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" /></svg>
+              </button>
+              <button onclick="navigateTo('price')" class="inline-flex items-center justify-center gap-2.5 px-7 py-4 rounded bg-graphite-800/90 hover:bg-graphite-700 border border-white/20 text-white font-display font-semibold text-base tracking-wider uppercase transition-all active:scale-95">
+                <span>Оптовый прайс-лист</span>
+                <span class="font-mono text-xs text-plasma-400">до -28%</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Ключевые показатели (4 технических модуля) -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 pt-6 border-t border-white/10">
+            <div onclick="goToReviews()" class="cursor-pointer p-4 rounded bg-graphite-800/75 border border-white/10 hover:border-plasma-500/60 transition-colors">
+              <div class="font-mono text-2xl sm:text-3xl font-semibold text-white flex items-center gap-1.5">
+                <span>5.0</span>
+                <span class="text-plasma-500 text-xl">★</span>
+              </div>
+              <div class="text-xs sm:text-sm text-gray-400 mt-1">15 проверенных оценок</div>
+            </div>
+            <div class="p-4 rounded bg-graphite-800/75 border border-white/10">
+              <div class="font-mono text-2xl sm:text-3xl font-semibold text-white">±0.01 <span class="text-base text-plasma-500">мм</span></div>
+              <div class="text-xs sm:text-sm text-gray-400 mt-1">Точность ЧПУ-обработки</div>
+            </div>
+            <div class="p-4 rounded bg-graphite-800/75 border border-white/10">
+              <div class="font-mono text-2xl sm:text-3xl font-semibold text-white">1 <span class="text-base text-gray-400">→</span> 10 000</div>
+              <div class="text-xs sm:text-sm text-gray-400 mt-1">От 1 детали до серии</div>
+            </div>
+            <div class="p-4 rounded bg-graphite-800/75 border border-white/10">
+              <div class="font-mono text-2xl sm:text-3xl font-semibold text-white">НДС <span class="text-plasma-500">20%</span></div>
+              <div class="text-xs sm:text-sm text-gray-400 mt-1">ОСНО, ЭДО Диадок / СБИС</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- СЕКЦИЯ: 4 ОСНОВНЫХ НАПРАВЛЕНИЯ -->
+      <div class="bg-concrete-100 bg-blueprint-light py-16 lg:py-22 border-b border-concrete-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10 reveal">
+            <div>
+              <div class="font-mono text-xs uppercase tracking-widest text-plasma-500 mb-2">// 01. ПРОИЗВОДСТВЕННЫЕ НАПРАВЛЕНИЯ</div>
+              <h2 class="font-display font-bold text-3xl sm:text-4xl uppercase tracking-tight text-graphite-900">
+                Полный спектр металлообработки и 3D-услуг
+              </h2>
+            </div>
+            <button onclick="navigateTo('catalog')" class="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-graphite-900 hover:text-plasma-500 font-semibold transition-colors">
+              <span>Весь каталог (12 услуг)</span>
+              <span>→</span>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <!-- Карточка 1 -->
+            <div onclick="openCatalogCategory('Металлообработка ЧПУ')" class="reveal industrial-card cursor-pointer bg-white rounded border border-concrete-300 p-6 sm:p-8 flex flex-col justify-between group">
+              <div>
+                <div class="flex items-center justify-between mb-5">
+                  <span class="font-mono text-xs px-2.5 py-1 rounded bg-graphite-900 text-white">DIR-01</span>
+                  <span class="font-mono text-xs text-gray-400">±0.01 мм</span>
+                </div>
+                <h3 class="font-display font-bold text-2xl uppercase text-graphite-900 group-hover:text-plasma-500 transition-colors mb-3">
+                  Металлообработка и ЧПУ
+                </h3>
+                <p class="text-sm sm:text-base text-gray-600 leading-relaxed mb-5">
+                  Токарная и 3–5-осевая фрезерная обработка, плазменная и лазерная резка листового металла, гибка, аргонодуговая (TIG) и полуавтоматическая сварка.
+                </p>
+              </div>
+              <div class="pt-4 border-t border-concrete-200 flex items-center justify-between text-sm font-medium">
+                <span class="font-mono text-xs text-gray-500">Сталь · Нержавейка · Алюминий · Бронза</span>
+                <span class="text-plasma-500 font-semibold group-hover:translate-x-1 transition-transform">Перейти →</span>
+              </div>
+            </div>
+
+            <!-- Карточка 2 -->
+            <div onclick="openCatalogCategory('Ремонт и изготовление')" class="reveal industrial-card cursor-pointer bg-white rounded border border-concrete-300 p-6 sm:p-8 flex flex-col justify-between group">
+              <div>
+                <div class="flex items-center justify-between mb-5">
+                  <span class="font-mono text-xs px-2.5 py-1 rounded bg-graphite-900 text-white">DIR-02</span>
+                  <span class="font-mono text-xs text-gray-400">Импортозамещение</span>
+                </div>
+                <h3 class="font-display font-bold text-2xl uppercase text-graphite-900 group-hover:text-plasma-500 transition-colors mb-3">
+                  Ремонт и изготовление деталей
+                </h3>
+                <p class="text-sm sm:text-base text-gray-600 leading-relaxed mb-5">
+                  Восстановление посадочных мест валов, втулок, шестерен и звездочек, наплавка и расточка узлов спецтехники, изготовление аналогов импортных комплектующих по образцу.
+                </p>
+              </div>
+              <div class="pt-4 border-t border-concrete-200 flex items-center justify-between text-sm font-medium">
+                <span class="font-mono text-xs text-gray-500">Валы · Шестерни · Ковши · Гидроузлы</span>
+                <span class="text-plasma-500 font-semibold group-hover:translate-x-1 transition-transform">Перейти →</span>
+              </div>
+            </div>
+
+            <!-- Карточка 3 -->
+            <div onclick="openCatalogCategory('3D-сканирование')" class="reveal industrial-card cursor-pointer bg-white rounded border border-concrete-300 p-6 sm:p-8 flex flex-col justify-between group">
+              <div>
+                <div class="flex items-center justify-between mb-5">
+                  <span class="font-mono text-xs px-2.5 py-1 rounded bg-graphite-900 text-white">DIR-03</span>
+                  <span class="font-mono text-xs text-gray-400">Точность 0.02 мм</span>
+                </div>
+                <h3 class="font-display font-bold text-2xl uppercase text-graphite-900 group-hover:text-plasma-500 transition-colors mb-3">
+                  3D-сканирование и реверс-инжиниринг
+                </h3>
+                <p class="text-sm sm:text-base text-gray-600 leading-relaxed mb-5">
+                  Бесконтактное лазерное снятие геометрии сложных и изношенных деталей, построение параметрических CAD-моделей (STEP/IGES) и выпуск конструкторской документации по ЕСКД.
+                </p>
+              </div>
+              <div class="pt-4 border-t border-concrete-200 flex items-center justify-between text-sm font-medium">
+                <span class="font-mono text-xs text-gray-500">STEP · STL · DXF · Чертежи ЕСКД</span>
+                <span class="text-plasma-500 font-semibold group-hover:translate-x-1 transition-transform">Перейти →</span>
+              </div>
+            </div>
+
+            <!-- Карточка 4 -->
+            <div onclick="openCatalogCategory('3D-печать')" class="reveal industrial-card cursor-pointer bg-white rounded border border-concrete-300 p-6 sm:p-8 flex flex-col justify-between group">
+              <div>
+                <div class="flex items-center justify-between mb-5">
+                  <span class="font-mono text-xs px-2.5 py-1 rounded bg-graphite-900 text-white">DIR-04</span>
+                  <span class="font-mono text-xs text-gray-400">PA12 / CF / PEEK</span>
+                </div>
+                <h3 class="font-display font-bold text-2xl uppercase text-graphite-900 group-hover:text-plasma-500 transition-colors mb-3">
+                  Промышленная 3D-печать
+                </h3>
+                <p class="text-sm sm:text-base text-gray-600 leading-relaxed mb-5">
+                  Аддитивное производство функциональных деталей из угленаполненных инженерных полимеров (PA12-CF, PEEK, ABS-Pro), выжигаемых литейных моделей и проверочных прототипов.
+                </p>
+              </div>
+              <div class="pt-4 border-t border-concrete-200 flex items-center justify-between text-sm font-medium">
+                <span class="font-mono text-xs text-gray-500">Прототипы · Оснастка · Литейные модели</span>
+                <span class="text-plasma-500 font-semibold group-hover:translate-x-1 transition-transform">Перейти →</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ИНТЕРАКТИВНЫЙ БЛОК: КАК МЫ РАБОТАЕМ + АНИМАЦИЯ 3D-СКАНЕРА -->
+      <div class="bg-graphite-900 bg-blueprint-dark text-white py-16 lg:py-24 border-b border-white/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+
+            <!-- Левая часть: 4 шага процесса -->
+            <div class="lg:col-span-7 reveal">
+              <div class="font-mono text-xs uppercase tracking-widest text-plasma-500 mb-2">// 02. ТЕХНОЛОГИЧЕСКИЙ ЦИКЛ</div>
+              <h2 class="font-display font-bold text-3xl sm:text-4xl uppercase tracking-tight mb-8">
+                От сломанной детали до готовой серии
+              </h2>
+
+              <div class="space-y-4">
+                <div class="p-4 sm:p-5 rounded bg-graphite-800/80 border border-white/10 flex gap-4">
+                  <div class="font-mono text-lg font-bold text-plasma-500 shrink-0">01</div>
+                  <div>
+                    <h4 class="font-display font-semibold text-lg uppercase tracking-wide text-white">Заявка, чертеж или изношенный образец</h4>
+                    <p class="text-sm text-gray-400 mt-1">Принимаем файлы STEP, DXF, PDF или саму деталь на складе в Новосибирске. Технолог оценивает задачу и готовит КП в течение 2–4 часов.</p>
+                  </div>
+                </div>
+                <div class="p-4 sm:p-5 rounded bg-graphite-800/80 border border-white/10 flex gap-4">
+                  <div class="font-mono text-lg font-bold text-plasma-500 shrink-0">02</div>
+                  <div>
+                    <h4 class="font-display font-semibold text-lg uppercase tracking-wide text-white">3D-сканирование и реверс-инжиниринг</h4>
+                    <p class="text-sm text-gray-400 mt-1">Если документации нет, снимаем облако точек с точностью 0.02 мм, восстанавливаем номинальные размеры и допуски, строим 3D-модель.</p>
+                  </div>
+                </div>
+                <div class="p-4 sm:p-5 rounded bg-graphite-800/80 border border-white/10 flex gap-4">
+                  <div class="font-mono text-lg font-bold text-plasma-500 shrink-0">03</div>
+                  <div>
+                    <h4 class="font-display font-semibold text-lg uppercase tracking-wide text-white">Прототип или производство на ЧПУ</h4>
+                    <p class="text-sm text-gray-400 mt-1">При необходимости печатаем проверочный 3D-прототип, после чего запускаем токарно-фрезерную обработку, резку, термообработку или ремонт узла.</p>
+                  </div>
+                </div>
+                <div class="p-4 sm:p-5 rounded bg-graphite-800/80 border border-white/10 flex gap-4">
+                  <div class="font-mono text-lg font-bold text-plasma-500 shrink-0">04</div>
+                  <div>
+                    <h4 class="font-display font-semibold text-lg uppercase tracking-wide text-white">ОТК, документы и отгрузка</h4>
+                    <p class="text-sm text-gray-400 mt-1">Контроль геометрии, упаковка и отгрузка по Новосибирску или ТК по всей Сибири и РФ. Полный пакет закрывающих документов с НДС 20%.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Правая часть: Анимированная визуализация лазерного 3D-сканирования шестерни -->
+            <div class="lg:col-span-5 reveal">
+              <div class="rounded bg-graphite-950 border border-white/15 p-5 sm:p-6 relative overflow-hidden">
+                <div class="flex items-center justify-between font-mono text-[11px] text-gray-400 mb-4 pb-3 border-b border-white/10">
+                  <span class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-plasma-500 animate-pulse"></span>
+                    LASER 3D-SCANNER // ACTIVE
+                  </span>
+                  <span class="text-plasma-400">±0.020 MM</span>
+                </div>
+
+                <!-- SVG Каркасная модель шестерни + бегущий лазерный срез -->
+                <div class="relative h-64 flex items-center justify-center bg-graphite-900/80 rounded border border-white/10 overflow-hidden">
+                  <!-- Сетка координат -->
+                  <svg class="absolute inset-0 w-full h-full opacity-20" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                      <pattern id="scanGrid" width="24" height="24" patternUnits="userSpaceOnUse">
+                        <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#9CA3AF" stroke-width="0.6" />
+                      </pattern>
+                    </defs>
+                    <rect width="100%" height="100%" fill="url(#scanGrid)" />
+                  </svg>
+
+                  <!-- Каркасная SVG-модель шестерни -->
+                  <svg class="w-48 h-48 relative z-10" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Внешний контур шестерни -->
+                    <path d="M90 15 H110 L114 32 A68 68 0 0 1 134 40 L149 30 L163 44 L153 59 A68 68 0 0 1 161 79 L178 83 V103 L161 107 A68 68 0 0 1 153 127 L163 142 L149 156 L134 146 A68 68 0 0 1 114 154 L110 171 H90 L86 154 A68 68 0 0 1 66 146 L51 156 L37 142 L47 127 A68 68 0 0 1 39 107 L22 103 V83 L39 79 A68 68 0 0 1 47 59 L37 44 L51 30 L66 40 A68 68 0 0 1 86 32 Z"
+                          stroke="#9CA3AF" stroke-width="1.5" stroke-dasharray="4 2" fill="rgba(255,77,0,0.04)" />
+                    <!-- Внутренние окружности и шпоночный паз -->
+                    <circle cx="100" cy="93" r="46" stroke="#6B7280" stroke-width="1" stroke-dasharray="3 3" />
+                    <circle cx="100" cy="93" r="24" stroke="#E5E7EB" stroke-width="1.5" />
+                    <rect x="94" y="64" width="12" height="8" stroke="#FF4D00" stroke-width="1.5" fill="rgba(255,77,0,0.18)" />
+                    <!-- Осевые линии -->
+                    <line x1="100" y1="5" x2="100" y2="185" stroke="#FF4D00" stroke-opacity="0.35" stroke-width="1" stroke-dasharray="6 4" />
+                    <line x1="10" y1="93" x2="190" y2="93" stroke="#FF4D00" stroke-opacity="0.35" stroke-width="1" stroke-dasharray="6 4" />
+                    <!-- Точки облака сканирования -->
+                    <circle cx="100" cy="32" r="2.5" fill="#FF4D00" class="scan-dot" />
+                    <circle cx="148" cy="58" r="2.5" fill="#FF4D00" class="scan-dot" style="animation-delay:0.4s" />
+                    <circle cx="155" cy="107" r="2.5" fill="#FF4D00" class="scan-dot" style="animation-delay:0.8s" />
+                    <circle cx="52" cy="128" r="2.5" fill="#FF4D00" class="scan-dot" style="animation-delay:1.2s" />
+                    <circle cx="48" cy="60" r="2.5" fill="#FF4D00" class="scan-dot" style="animation-delay:1.6s" />
+                  </svg>
+
+                  <!-- Бегущая лазерная плоскость -->
+                  <div class="laser-beam absolute top-4 left-0 right-0 z-20 pointer-events-none">
+                    <div class="h-[2px] w-full bg-plasma-500 shadow-[0_0_16px_4px_rgba(255,77,0,0.85)]"></div>
+                    <div class="h-8 w-full bg-gradient-to-b from-plasma-500/25 to-transparent"></div>
+                  </div>
+                </div>
+
+                <!-- Техническая телеметрия под сканером -->
+                <div class="grid grid-cols-3 gap-2 mt-4 font-mono text-[11px]">
+                  <div class="p-2.5 rounded bg-graphite-900 border border-white/10">
+                    <div class="text-gray-500">ОБЛАКО ТОЧЕК</div>
+                    <div class="text-white font-semibold mt-0.5">1 482 900</div>
+                  </div>
+                  <div class="p-2.5 rounded bg-graphite-900 border border-white/10">
+                    <div class="text-gray-500">ФОРМАТ CAD</div>
+                    <div class="text-white font-semibold mt-0.5">STEP / STL</div>
+                  </div>
+                  <div class="p-2.5 rounded bg-graphite-900 border border-white/10">
+                    <div class="text-gray-500">ОТКЛОНЕНИЕ</div>
+                    <div class="text-plasma-400 font-semibold mt-0.5">0.014 мм</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- СЕКЦИЯ ОТЗЫВОВ (ПОДТВЕРЖДЕНИЕ РЕЙТИНГА 5.0 · 15 ОЦЕНОК) -->
+      <div id="reviews-section" class="bg-white py-16 lg:py-22 border-b border-concrete-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10 reveal">
+            <div>
+              <div class="font-mono text-xs uppercase tracking-widest text-plasma-500 mb-2">// 03. ДЕЛОВАЯ РЕПУТАЦИЯ</div>
+              <h2 class="font-display font-bold text-3xl sm:text-4xl uppercase tracking-tight text-graphite-900">
+                Отзывы производственных заказчиков
+              </h2>
+            </div>
+            <div class="inline-flex items-center gap-3 px-4 py-2.5 rounded bg-concrete-100 border border-concrete-300">
+              <span class="font-mono text-2xl font-bold text-graphite-900">5.0</span>
+              <div>
+                <div class="text-plasma-500 text-sm leading-none tracking-widest">★★★★★</div>
+                <div class="font-mono text-[11px] text-gray-500 mt-1">На основе 15 оценок</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <!-- Отзыв 1 -->
+            <div class="reveal p-6 rounded bg-concrete-100 border border-concrete-200 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-4">
+                  <span class="text-plasma-500 text-sm tracking-widest">★★★★★</span>
+                  <span class="font-mono text-xs text-gray-400">14.01.2026</span>
+                </div>
+                <p class="text-sm text-gray-700 leading-relaxed mb-5">
+                  «Сломалась приводная шестерня на импортном редукторе, чертежей не было. В МеталлСибСервис сделали 3D-сканирование, восстановили геометрию и выточили 4 штуки из 40Х с термообработкой за 6 дней. Встали без доработок.»
+                </p>
+              </div>
+              <div class="pt-4 border-t border-concrete-300">
+                <div class="font-semibold text-sm text-graphite-900">Алексей К., главный механик</div>
+                <div class="font-mono text-[11px] text-gray-500 mt-0.5">Задача: 3D-сканирование + изготовление шестерен</div>
+              </div>
+            </div>
+
+            <!-- Отзыв 2 -->
+            <div class="reveal p-6 rounded bg-concrete-100 border border-concrete-200 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-4">
+                  <span class="text-plasma-500 text-sm tracking-widest">★★★★★</span>
+                  <span class="font-mono text-xs text-gray-400">02.12.2025</span>
+                </div>
+                <p class="text-sm text-gray-700 leading-relaxed mb-5">
+                  «Заказываем серийную токарку и плазменную резку фланцев по оптовому прайсу. Нравится дисциплина по срокам и аккуратные допуски. Работаем по договору с НДС через Диадок — бухгалтерия довольна.»
+                </p>
+              </div>
+              <div class="pt-4 border-t border-concrete-300">
+                <div class="font-semibold text-sm text-graphite-900">Дмитрий С., руководитель отдела снабжения</div>
+                <div class="font-mono text-[11px] text-gray-500 mt-0.5">Задача: Серийная ЧПУ-обработка и плазменная резка</div>
+              </div>
+            </div>
+
+            <!-- Отзыв 3 -->
+            <div class="reveal p-6 rounded bg-concrete-100 border border-concrete-200 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-4">
+                  <span class="text-plasma-500 text-sm tracking-widest">★★★★★</span>
+                  <span class="font-mono text-xs text-gray-400">19.11.2025</span>
+                </div>
+                <p class="text-sm text-gray-700 leading-relaxed mb-5">
+                  «Печатали корпуса датчиков из угленаполненного нейлона PA12-CF для испытаний в полевых условиях. Прочность отличная, геометрию выдержали точно по STEP-модели. Будем обращаться за серией.»
+                </p>
+              </div>
+              <div class="pt-4 border-t border-concrete-300">
+                <div class="font-semibold text-sm text-graphite-900">Игорь В., ведущий инженер-конструктор</div>
+                <div class="font-mono text-[11px] text-gray-500 mt-0.5">Задача: Промышленная 3D-печать PA12-CF</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ФИНАЛЬНЫЙ CTA-БАННЕР -->
+      <div class="bg-graphite-900 text-white py-14">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="rounded bg-graphite-800 border border-white/10 p-8 sm:p-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+            <div>
+              <div class="font-mono text-xs uppercase tracking-widest text-plasma-500 mb-2">ОПЕРАТИВНЫЙ РАСЧЕТ ЗА 2–4 ЧАСА</div>
+              <h3 class="font-display font-bold text-2xl sm:text-3xl uppercase tracking-tight">
+                Есть чертеж, 3D-модель или фото изношенной детали?
+              </h3>
+              <p class="text-sm sm:text-base text-gray-400 mt-2">
+                Отправьте техническое задание в форму запроса КП — технолог рассчитает стоимость и сроки производства.
+              </p>
+            </div>
+            <button onclick="navigateTo('kp')" class="shrink-0 px-7 py-4 rounded bg-plasma-500 hover:bg-plasma-600 text-white font-display font-semibold text-base tracking-wider uppercase transition-all shadow-lg shadow-plasma-500/20 active:scale-95">
+              Перейти к форме КП →
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         СТРАНИЦА 2: МНОГОСТРАНИЧНЫЙ КАТАЛОГ УСЛУГ
+         ======================================================= -->
+    <section id="page-catalog" class="page-view bg-concrete-100 bg-blueprint-light min-h-screen py-10 lg:py-14">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+        <!-- Хлебные крошки -->
+        <nav class="flex items-center gap-2 font-mono text-xs text-gray-500 mb-6" aria-label="Хлебные крошки">
+          <button onclick="navigateTo('home')" class="hover:text-plasma-500 transition-colors">Главная</button>
+          <span>/</span>
+          <span class="text-graphite-900 font-semibold">Каталог услуг</span>
+        </nav>
+
+        <!-- Заголовок и поиск -->
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
+          <div>
+            <div class="font-mono text-xs uppercase tracking-widest text-plasma-500 mb-1.5">// ПРОИЗВОДСТВЕННЫЙ КАТАЛОГ</div>
+            <h1 class="font-display font-bold text-3xl sm:text-4xl uppercase tracking-tight text-graphite-900">
+              Каталог услуг металлообработки и 3D
+            </h1>
+          </div>
+
+          <!-- Поиск по каталогу -->
+          <div class="relative w-full lg:w-80">
+            <input id="catalog-search" type="text" oninput="renderCatalog()" placeholder="Поиск услуги или артикула..."
+                   class="w-full pl-10 pr-4 py-2.5 rounded bg-white border border-concrete-300 text-sm text-graphite-900 placeholder-gray-400 focus:outline-none focus:border-plasma-500 transition-colors" />
+            <svg class="w-4 h-4 text-gray-400 absolute left-3.5 top-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="8" /><path d="M21 21l-4.35-4.35" />
+            </svg>
+          </div>
+        </div>
+
+        <!-- Фильтр-табы по категориям -->
+        <div id="catalog-tabs" class="flex flex-wrap gap-2 mb-8">
+          <!-- Генерируется из JS -->
+        </div>
+
+        <!-- Сетка карточек каталога (12 позиций) -->
+        <div id="catalog-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          <!-- Генерируется из JS -->
+        </div>
+
+        <!-- Пустое состояние -->
+        <div id="catalog-empty" class="hidden text-center py-16 bg-white rounded border border-concrete-200">
+          <p class="font-display text-xl uppercase text-graphite-900 mb-2">Услуги по вашему запросу не найдены</p>
+          <p class="text-sm text-gray-500 mb-4">Попробуйте сбросить фильтры или изменить поисковую фразу.</p>
+          <button onclick="resetCatalogFilters()" class="px-4 py-2 rounded bg-graphite-900 text-white text-xs font-mono uppercase">Сбросить фильтры</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         СТРАНИЦА 3: ПРАЙС-ЛИСТ ДЛЯ ОПТОВИКОВ
+         ======================================================= -->
+    <section id="page-price" class="page-view bg-concrete-100 bg-blueprint-light min-h-screen py-10 lg:py-14 pb-32">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+        <!-- Хлебные крошки -->
+        <nav class="flex items-center gap-2 font-mono text-xs text-gray-500 mb-6 no-print" aria-label="Хлебные крошки">
+          <button onclick="navigateTo('home')" class="hover:text-plasma-500 transition-colors">Главная</button>
+          <span>/</span>
+          <span class="text-graphite-900 font-semibold">Прайс-лист (Опт)</span>
+        </nav>
+
+        <!-- Заголовок и кнопки экспорта -->
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-8">
+          <div>
+            <div class="font-mono text-xs uppercase tracking-widest text-plasma-500 mb-1.5">// B2B ТАРИФЫ С НДС 20%</div>
+            <h1 class="font-display font-bold text-3xl sm:text-4xl uppercase tracking-tight text-graphite-900">
+              Оптовый прайс-лист на 2026 год
+            </h1>
+          </div>
+          <div class="flex flex-wrap gap-2.5 no-print">
+            <button onclick="exportPriceCSV()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded bg-white border border-concrete-300 hover:border-graphite-900 text-graphite-900 font-mono text-xs font-semibold uppercase transition-colors">
+              <svg class="w-4 h-4 text-plasma-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
+              <span>Экспорт прайса (CSV)</span>
+            </button>
+            <button onclick="window.print()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded bg-white border border-concrete-300 hover:border-graphite-900 text-graphite-900 font-mono text-xs font-semibold uppercase transition-colors">
+              <svg class="w-4 h-4 text-gray-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" /></svg>
+              <span>Печать прайса</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Переключатель оптовых уровней объема -->
+        <div class="bg-white rounded border border-concrete-300 p-4 sm:p-5 mb-6 no-print">
+          <div class="font-mono text-xs uppercase text-gray-500 mb-3">Выберите уровень объема заказа (мгновенный пересчет цен):</div>
+          <div id="wholesale-tiers" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+            <!-- Генерируется из JS -->
+          </div>
+        </div>
+
+        <!-- Поиск и фильтр по разделам прайса -->
+        <div class="flex flex-col md:flex-row gap-3 mb-5 no-print">
+          <div class="relative flex-grow">
+            <input id="price-search" type="text" oninput="renderPriceTable()" placeholder="Поиск по наименованию работ или артикулу..."
+                   class="w-full pl-10 pr-4 py-2.5 rounded bg-white border border-concrete-300 text-sm text-graphite-900 focus:outline-none focus:border-plasma-500" />
+            <svg class="w-4 h-4 text-gray-400 absolute left-3.5 top-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="8" /><path d="M21 21l-4.35-4.35" />
+            </svg>
+          </div>
+          <select id="price-category-filter" onchange="renderPriceTable()" class="px-4 py-2.5 rounded bg-white border border-concrete-300 text-sm text-graphite-900 focus:outline-none focus:border-plasma-500">
+            <option value="Все">Все разделы прайса</option>
+            <option value="Металлообработка ЧПУ">Металлообработка ЧПУ</option>
+            <option value="Резка и сварка">Резка и сварка</option>
+            <option value="Ремонт и изготовление">Ремонт и изготовление</option>
+            <option value="3D-сканирование">3D-сканирование</option>
+            <option value="3D-печать">3D-печать</option>
+          </select>
+        </div>
+
+        <!-- Таблица прайс-листа -->
+        <div class="bg-white rounded border border-concrete-300 overflow-hidden shadow-sm">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-graphite-900 text-white font-mono text-[11px] uppercase tracking-wider">
+                  <th class="py-3.5 px-4">Артикул</th>
+                  <th class="py-3.5 px-4">Наименование работ / услуг</th>
+                  <th class="py-3.5 px-3 text-center">Ед. изм.</th>
+                  <th class="py-3.5 px-3 text-center">Срок</th>
+                  <th class="py-3.5 px-4 text-right">Базовая цена</th>
+                  <th class="py-3.5 px-4 text-right bg-graphite-800 text-plasma-400">Ваша цена</th>
+                  <th class="py-3.5 px-4 text-center no-print">Кол-во / В КП</th>
+                </tr>
+              </thead>
+              <tbody id="price-table-body" class="divide-y divide-concrete-200 text-sm">
+                <!-- Генерируется из JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Плавающая нижняя панель оптового калькулятора -->
+      <div id="wholesale-bar" class="fixed bottom-0 left-0 right-0 z-30 bg-graphite-900/95 backdrop-blur-md border-t border-plasma-500/40 text-white py-3.5 px-4 shadow-2xl no-print transition-transform duration-300">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center justify-center sm:justify-start gap-4 sm:gap-6 text-xs sm:text-sm">
+            <div>
+              <span class="text-gray-400">Позиций в смете:</span>
+              <span id="bar-count" class="font-mono font-bold text-white ml-1">0</span>
+            </div>
+            <div>
+              <span class="text-gray-400">Итого ориентировочно:</span>
+              <span id="bar-total" class="font-mono font-bold text-lg text-white ml-1">0 ₽</span>
+            </div>
+            <div id="bar-savings-wrap" class="hidden">
+              <span class="text-gray-400">Оптовая выгода:</span>
+              <span id="bar-savings" class="font-mono font-bold text-plasma-400 ml-1">0 ₽</span>
+            </div>
+          </div>
+          <button onclick="navigateTo('kp')" class="w-full sm:w-auto px-6 py-2.5 rounded bg-plasma-500 hover:bg-plasma-600 text-white font-display font-semibold text-sm tracking-wider uppercase transition-all active:scale-95">
+            Перенести всё в запрос КП →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         СТРАНИЦА 4: ФОРМА ЗАПРОСА КП
+         ======================================================= -->
+    <section id="page-kp" class="page-view bg-concrete-100 bg-blueprint-light min-h-screen py-10 lg:py-14">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+        <!-- Хлебные крошки -->
+        <nav class="flex items-center gap-2 font-mono text-xs text-gray-500 mb-6" aria-label="Хлебные крошки">
+          <button onclick="navigateTo('home')" class="hover:text-plasma-500 transition-colors">Главная</button>
+          <span>/</span>
+          <span class="text-graphite-900 font-semibold">Запрос КП</span>
+        </nav>
+
+        <div class="mb-8">
+          <div class="font-mono text-xs uppercase tracking-widest text-plasma-500 mb-1.5">// КОММЕРЧЕСКОЕ ПРЕДЛОЖЕНИЕ</div>
+          <h1 class="font-display font-bold text-3xl sm:text-4xl uppercase tracking-tight text-graphite-900">
+            Форма запроса КП и расчета стоимости
+          </h1>
+        </div>
+
+        <!-- Основной 2-колоночный интерфейс формы -->
+        <div id="kp-form-container" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+          <!-- Левая колонка: Форма заявки -->
+          <form id="kp-form" onsubmit="submitKPForm(event)" class="lg:col-span-7 bg-white rounded border border-concrete-300 p-6 sm:p-8 space-y-5">
+            <div class="font-display font-semibold text-xl uppercase text-graphite-900 pb-3 border-b border-concrete-200">
+              1. Контактные данные и параметры заказа
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-mono uppercase text-gray-600 mb-1.5">Контактное лицо *</label>
+                <input id="kp-name" type="text" required placeholder="Иванов Сергей Петрович"
+                       class="w-full px-3.5 py-2.5 rounded bg-concrete-100 border border-concrete-300 text-sm focus:bg-white focus:outline-none focus:border-plasma-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-mono uppercase text-gray-600 mb-1.5">Компания / ИНН (опционально)</label>
+                <input id="kp-company" type="text" placeholder="ООО «СибПром» / 5406..."
+                       class="w-full px-3.5 py-2.5 rounded bg-concrete-100 border border-concrete-300 text-sm focus:bg-white focus:outline-none focus:border-plasma-500" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-mono uppercase text-gray-600 mb-1.5">Телефон *</label>
+                <input id="kp-phone" type="tel" required placeholder="+7 (999) 000-00-00"
+                       class="w-full px-3.5 py-2.5 rounded bg-concrete-100 border border-concrete-300 text-sm font-mono focus:bg-white focus:outline-none focus:border-plasma-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-mono uppercase text-gray-600 mb-1.5">Email *</label>
+                <input id="kp-email" type="email" required placeholder="zakupki@company.ru"
+                       class="w-full px-3.5 py-2.5 rounded bg-concrete-100 border border-concrete-300 text-sm focus:bg-white focus:outline-none focus:border-plasma-500" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-mono uppercase text-gray-600 mb-1.5">Тип задачи</label>
+                <select id="kp-task" class="w-full px-3.5 py-2.5 rounded bg-concrete-100 border border-concrete-300 text-sm focus:bg-white focus:outline-none focus:border-plasma-500">
+                  <option>Металлообработка ЧПУ</option>
+                  <option>Ремонт и изготовление деталей</option>
+                  <option>3D-сканирование и реверс-инжиниринг</option>
+                  <option>Промышленная 3D-печать</option>
+                  <option>Комплексный заказ</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-mono uppercase text-gray-600 mb-1.5">Материал</label>
+                <select id="kp-material" class="w-full px-3.5 py-2.5 rounded bg-concrete-100 border border-concrete-300 text-sm focus:bg-white focus:outline-none focus:border-plasma-500">
+                  <option>Сталь 3 / 20 / 45</option>
+                  <option>Сталь 40Х / 09Г2С</option>
+                  <option>Нержавейка AISI 304 / 316</option>
+                  <option>Алюминий Д16Т / АМг</option>
+                  <option>Бронза / Латунь</option>
+                  <option>Инженерный пластик (PA12 / CF / PEEK)</option>
+                  <option>Не знаю — нужна консультация</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-mono uppercase text-gray-600 mb-1.5">Тираж / Партия</label>
+                <select id="kp-volume" class="w-full px-3.5 py-2.5 rounded bg-concrete-100 border border-concrete-300 text-sm focus:bg-white focus:outline-none focus:border-plasma-500">
+                  <option>1 шт (единичный заказ)</option>
+                  <option>2–10 шт (мелкая партия)</option>
+                  <option>11–100 шт (средняя серия)</option>
+                  <option>Серия 100+ шт (оптовый контракт)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-mono uppercase text-gray-600 mb-1.5">Срочность</label>
+                <select id="kp-urgency" class="w-full px-3.5 py-2.5 rounded bg-concrete-100 border border-concrete-300 text-sm focus:bg-white focus:outline-none focus:border-plasma-500">
+                  <option>Стандартные сроки</option>
+                  <option>Срочно (24–48 часов)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Drag & Drop зона для чертежей и 3D-моделей -->
+            <div>
+              <label class="block text-xs font-mono uppercase text-gray-600 mb-1.5">Чертежи и 3D-модели (.DXF, .DWG, .STEP, .STL, .PDF)</label>
+              <div id="drop-zone"
+                   onclick="document.getElementById('kp-files-input').click()"
+                   class="cursor-pointer rounded border-2 border-dashed border-concrete-300 hover:border-plasma-500 bg-concrete-100/70 hover:bg-plasma-500/5 p-6 text-center transition-colors">
+                <input id="kp-files-input" type="file" multiple accept=".dxf,.dwg,.step,.stp,.stl,.pdf,.igs,.iges,.png,.jpg" class="hidden" onchange="handleFilesSelect(this.files)" />
+                <svg class="w-8 h-8 text-plasma-500 mx-auto mb-2" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                </svg>
+                <div class="text-sm font-medium text-graphite-900">Перетащите файлы сюда или нажмите для выбора</div>
+                <div class="font-mono text-[11px] text-gray-500 mt-1">Поддерживаются STEP, STL, DXF, DWG, PDF, JPG/PNG</div>
+              </div>
+              <!-- Список прикрепленных файлов -->
+              <ul id="kp-file-list" class="mt-3 space-y-2"></ul>
+            </div>
+
+            <div>
+              <label class="block text-xs font-mono uppercase text-gray-600 mb-1.5">Комментарий / Технические требования</label>
+              <textarea id="kp-comment" rows="3" placeholder="Укажите допуски, требования к термообработке, покрытию или доставке..."
+                        class="w-full px-3.5 py-2.5 rounded bg-concrete-100 border border-concrete-300 text-sm focus:bg-white focus:outline-none focus:border-plasma-500"></textarea>
+            </div>
+
+            <button type="submit" class="w-full py-4 rounded bg-plasma-500 hover:bg-plasma-600 text-white font-display font-semibold text-base tracking-wider uppercase transition-all shadow-lg shadow-plasma-500/20 active:scale-[0.99]">
+              Отправить запрос на расчет КП
+            </button>
+          </form>
+
+          <!-- Правая колонка: Состав вашего запроса КП -->
+          <div class="lg:col-span-5 bg-graphite-900 text-white rounded border border-white/10 p-6 sm:p-7 sticky top-24">
+            <div class="flex items-center justify-between pb-3 mb-4 border-b border-white/10">
+              <div class="font-display font-semibold text-xl uppercase">2. Состав вашего запроса КП</div>
+              <span id="kp-tier-label" class="font-mono text-[11px] px-2 py-0.5 rounded bg-plasma-500/20 text-plasma-400 border border-plasma-500/30">Разовый</span>
+            </div>
+
+            <div id="kp-cart-items" class="space-y-3 max-h-96 overflow-y-auto pr-1">
+              <!-- Генерируется из JS -->
+            </div>
+
+            <!-- Итоги -->
+            <div class="mt-5 pt-4 border-t border-white/10 space-y-2 text-sm">
+              <div class="flex justify-between text-gray-400">
+                <span>Базовая стоимость:</span>
+                <span id="kp-subtotal" class="font-mono">0 ₽</span>
+              </div>
+              <div class="flex justify-between text-plasma-400">
+                <span>Оптовая скидка:</span>
+                <span id="kp-discount" class="font-mono">0 ₽</span>
+              </div>
+              <div class="flex justify-between text-white font-semibold text-base pt-2 border-t border-white/10">
+                <span>Ориентировочный бюджет:</span>
+                <span id="kp-total" class="font-mono text-xl text-white">0 ₽</span>
+              </div>
+              <p class="font-mono text-[11px] text-gray-400 pt-2">
+                * Окончательная стоимость фиксируется в официальном КП с учетом чертежей, материала и НДС 20%.
+              </p>
+            </div>
+
+            <div class="mt-5 pt-4 border-t border-white/10 flex gap-2">
+              <button onclick="navigateTo('catalog')" class="flex-1 py-2.5 rounded bg-graphite-800 hover:bg-graphite-700 border border-white/15 font-mono text-xs uppercase transition-colors">
+                + Из каталога
+              </button>
+              <button onclick="navigateTo('price')" class="flex-1 py-2.5 rounded bg-graphite-800 hover:bg-graphite-700 border border-white/15 font-mono text-xs uppercase transition-colors">
+                + Из прайса
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Экран успешной отправки заявки -->
+        <div id="kp-success-screen" class="hidden max-w-2xl mx-auto bg-white rounded border border-concrete-300 p-8 sm:p-10 text-center shadow-sm">
+          <div class="w-16 h-16 rounded-full bg-plasma-500/10 border border-plasma-500/30 flex items-center justify-center mx-auto mb-5">
+            <svg class="w-8 h-8 text-plasma-500" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+          </div>
+          <div class="font-mono text-xs uppercase tracking-widest text-plasma-500 mb-2">ЗАЯВКА ПРИНЯТА В РАБОТУ</div>
+          <h2 class="font-display font-bold text-3xl uppercase text-graphite-900 mb-2">
+            Запрос <span id="kp-order-number" class="font-mono text-plasma-500">КП-2026-0482</span> сформирован
+          </h2>
+          <p class="text-sm text-gray-600 mb-6">
+            Инженер-технолог «МеталлСибСервис» изучит данные и направит коммерческое предложение в течение 2–4 рабочих часов.
+          </p>
+          <div id="kp-success-summary" class="text-left bg-concrete-100 rounded border border-concrete-200 p-4 font-mono text-xs text-graphite-900 space-y-1.5 mb-6"></div>
+          <button onclick="resetKPForm()" class="px-7 py-3.5 rounded bg-graphite-900 hover:bg-graphite-800 text-white font-display font-semibold uppercase tracking-wider text-sm transition-colors">
+            Создать новый запрос
+          </button>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- =======================================================
+         СТРАНИЦА 5: КАРТОЧКА ПРЕДПРИЯТИЯ (РЕКВИЗИТЫ)
+         ======================================================= -->
+    <section id="page-company" class="page-view bg-concrete-100 bg-blueprint-light min-h-screen py-10 lg:py-14">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+
+        <!-- Хлебные крошки -->
+        <nav class="flex items-center gap-2 font-mono text-xs text-gray-500 mb-6 no-print" aria-label="Хлебные крошки">
+          <button onclick="navigateTo('home')" class="hover:text-plasma-500 transition-colors">Главная</button>
+          <span>/</span>
+          <span class="text-graphite-900 font-semibold">Карточка предприятия</span>
+        </nav>
+
+        <!-- Заголовок и действия -->
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+          <div>
+            <div class="font-mono text-xs uppercase tracking-widest text-plasma-500 mb-1.5">// ОФИЦИАЛЬНЫЕ РЕКВИЗИТЫ</div>
+            <h1 class="font-display font-bold text-3xl sm:text-4xl uppercase tracking-tight text-graphite-900">
+              Карточка предприятия
+            </h1>
+          </div>
+          <div class="flex flex-wrap gap-2 no-print">
+            <button onclick="copyAllRequisites()" class="px-4 py-2.5 rounded bg-plasma-500 hover:bg-plasma-600 text-white font-mono text-xs font-semibold uppercase transition-colors">
+              Скопировать всё текстом
+            </button>
+            <button onclick="downloadCompanyTXT()" class="px-4 py-2.5 rounded bg-white border border-concrete-300 hover:border-graphite-900 text-graphite-900 font-mono text-xs font-semibold uppercase transition-colors">
+              Скачать (.TXT)
+            </button>
+            <button onclick="window.print()" class="px-4 py-2.5 rounded bg-white border border-concrete-300 hover:border-graphite-900 text-graphite-900 font-mono text-xs font-semibold uppercase transition-colors">
+              Печать
+            </button>
+          </div>
+        </div>
+
+        <!-- Примечание о демо-реквизитах -->
+        <div class="mb-6 p-3.5 rounded bg-graphite-900 text-gray-300 font-mono text-xs flex items-center gap-3 border-l-4 border-plasma-500 no-print">
+          <span class="text-plasma-500 font-bold">INFO</span>
+          <span>Приведенные ниже реквизиты являются демонстрационными для презентации макета и заменяются на актуальные данные при запуске сайта.</span>
+        </div>
+
+        <!-- Официальный документ -->
+        <div class="bg-white rounded border border-concrete-300 shadow-sm overflow-hidden">
+          <div class="bg-graphite-900 text-white px-6 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <div class="font-display font-bold text-2xl uppercase tracking-wide">ООО «МеталлСибСервис»</div>
+              <div class="font-mono text-xs text-gray-400 mt-0.5">Металлообработка · Ремонт · 3D-сканирование и 3D-печать</div>
+            </div>
+            <span class="font-mono text-xs px-3 py-1 rounded bg-white/10 text-plasma-400 self-start sm:self-center">ОСНО · НДС 20%</span>
+          </div>
+
+          <div id="company-fields-list" class="divide-y divide-concrete-200">
+            <!-- Генерируется из JS с кнопками Копировать -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =========================================================
+       ФУТЕР
+       ========================================================= -->
+  <footer class="bg-graphite-950 text-gray-400 border-t border-white/10 py-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-8 pb-8 border-b border-white/10">
+        <div class="md:col-span-2">
+          <div class="font-display font-bold text-xl uppercase tracking-wider text-white mb-2">МЕТАЛЛСИБСЕРВИС</div>
+          <p class="text-sm text-gray-400 max-w-md leading-relaxed mb-4">
+            Промышленная металлообработка на ЧПУ, ремонт и изготовление деталей, высокоточное 3D-сканирование и 3D-печать в Новосибирске и по всей Сибири.
+          </p>
+          <button onclick="goToReviews()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-graphite-900 border border-white/10 text-xs hover:border-plasma-500/60 transition-colors">
+            <span class="font-mono font-semibold text-white">5.0</span>
+            <span class="text-plasma-500">★</span>
+            <span class="text-gray-400">· 15 оценок</span>
+          </button>
+        </div>
+
+        <div>
+          <div class="font-mono text-xs uppercase tracking-wider text-white mb-3">Разделы сайта</div>
+          <ul class="space-y-2 text-sm">
+            <li><button onclick="navigateTo('home')" class="hover:text-plasma-400 transition-colors">Главная</button></li>
+            <li><button onclick="navigateTo('catalog')" class="hover:text-plasma-400 transition-colors">Каталог услуг</button></li>
+            <li><button onclick="navigateTo('price')" class="hover:text-plasma-400 transition-colors">Прайс-лист (Опт)</button></li>
+            <li><button onclick="navigateTo('kp')" class="hover:text-plasma-400 transition-colors">Запрос КП</button></li>
+            <li><button onclick="navigateTo('company')" class="hover:text-plasma-400 transition-colors">Карточка предприятия</button></li>
+          </ul>
+        </div>
+
+        <div>
+          <div class="font-mono text-xs uppercase tracking-wider text-white mb-3">Контакты</div>
+          <ul class="space-y-2 text-sm">
+            <li class="font-mono text-white font-semibold">+7 (383) 209-45-18</li>
+            <li class="font-mono text-xs">info@metallsibservis.ru</li>
+            <li class="text-xs">г. Новосибирск, ул. Станционная, 60/1</li>
+            <li class="font-mono text-xs text-gray-500">Пн–Пт: 08:00–18:00 (НСК)</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs font-mono text-gray-500">
+        <div>© 2026 ООО «МеталлСибСервис». Демонстрационный макет сайта.</div>
+        <div>ТОЧНОСТЬ · НАДЕЖНОСТЬ · НДС 20%</div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =========================================================
+       МОДАЛЬНОЕ ОКНО ДЕТАЛЬНОЙ КАРТОЧКИ УСЛУГИ
+       ========================================================= -->
+  <div id="service-modal" class="hidden fixed inset-0 z-50 bg-graphite-950/80 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeServiceModal(event)">
+    <div class="bg-white rounded border border-concrete-300 max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl" onclick="event.stopPropagation()">
+      <div class="bg-graphite-900 text-white px-6 py-4 flex items-center justify-between sticky top-0 z-10">
+        <div>
+          <span id="modal-code" class="font-mono text-xs text-plasma-400">SKU</span>
+          <h3 id="modal-title" class="font-display font-bold text-xl sm:text-2xl uppercase tracking-wide">Название услуги</h3>
+        </div>
+        <button onclick="closeServiceModal()" class="p-2 rounded bg-white/10 hover:bg-plasma-500 text-white transition-colors" aria-label="Закрыть">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+      </div>
+      <div class="p-6 space-y-5">
+        <p id="modal-desc" class="text-sm sm:text-base text-gray-700 leading-relaxed"></p>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 font-mono text-xs">
+          <div class="p-3 rounded bg-concrete-100 border border-concrete-200">
+            <div class="text-gray-500">СТОИМОСТЬ</div>
+            <div id="modal-price" class="text-graphite-900 font-bold text-sm mt-1"></div>
+          </div>
+          <div class="p-3 rounded bg-concrete-100 border border-concrete-200">
+            <div class="text-gray-500">ТОЧНОСТЬ</div>
+            <div id="modal-tolerance" class="text-graphite-900 font-bold text-sm mt-1"></div>
+          </div>
+          <div class="p-3 rounded bg-concrete-100 border border-concrete-200 col-span-2 sm:col-span-1">
+            <div class="text-gray-500">СРОК</div>
+            <div id="modal-leadtime" class="text-graphite-900 font-bold text-sm mt-1"></div>
+          </div>
+        </div>
+        <div>
+          <div class="font-mono text-xs uppercase text-gray-500 mb-2">Технические параметры и оборудование:</div>
+          <ul id="modal-specs" class="space-y-1.5 text-sm text-gray-700 bg-concrete-100 p-4 rounded border border-concrete-200"></ul>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-3 pt-2">
+          <button id="modal-add-btn" class="flex-1 py-3.5 rounded bg-plasma-500 hover:bg-plasma-600 text-white font-display font-semibold uppercase tracking-wider text-sm transition-colors">
+            Добавить в запрос КП
+          </button>
+          <button onclick="closeServiceModal()" class="px-6 py-3.5 rounded bg-concrete-200 hover:bg-concrete-300 text-graphite-900 font-mono text-xs uppercase font-semibold transition-colors">
+            Закрыть
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- КОНТЕЙНЕР TOAST-УВЕДОМЛЕНИЙ -->
+  <div id="toast-container" class="fixed bottom-20 right-4 z-50 space-y-2 pointer-events-none"></div>
+
+  <!-- =========================================================
+       JAVASCRIPT: ДАННЫЕ, ЛОГИКА SPA, ПРАЙС, КП, АНИМАЦИИ
+       ========================================================= -->
+  <script>
+    /* ---------------------------------------------------------
+       1. ДАННЫЕ КАТАЛОГА (12 ПРОРАБОТАННЫХ УСЛУГ)
+       --------------------------------------------------------- */
+    const SERVICES = [
+      {
+        id: 'MSS-101',
+        category: 'Металлообработка ЧПУ',
+        title: 'Токарная обработка на станках с ЧПУ',
+        price: 1800,
+        unit: 'н/ч',
+        tolerance: '±0.01 мм',
+        materials: 'Сталь 45, 40Х, AISI 304, Д16Т, латунь',
+        leadtime: 'от 2 дней',
+        shortDesc: 'Серийное и единичное изготовление валов, втулок, фланцев, штуцеров и осей сложного профиля.',
+        specs: [
+          'Максимальный диаметр обработки над станиной: до 420 мм',
+          'Максимальная длина детали: до 1200 мм',
+          'Чистота поверхности: до Ra 0.8 мкм',
+          'Работа по чертежам ЕСКД, STEP-моделям или образцу'
+        ]
+      },
+      {
+        id: 'MSS-102',
+        category: 'Металлообработка ЧПУ',
+        title: 'Фрезерная обработка ЧПУ (3–5 осей)',
+        price: 2200,
+        unit: 'н/ч',
+        tolerance: '±0.015 мм',
+        materials: 'Сталь, алюминий, бронза, капролон',
+        leadtime: 'от 3 дней',
+        shortDesc: 'Высокоточная фрезеровка корпусных деталей, пресс-форм, кронштейнов, плит и сложных 3D-поверхностей.',
+        specs: [
+          'Рабочее поле обрабатывающего центра: 1100 × 600 × 550 мм',
+          'Одновременная 5-осевая интерполяция для сложных деталей',
+          'Нарезание резьб, расточка точных посадочных отверстий',
+          'Контроль геометрии по карте замеров ОТК'
+        ]
+      },
+      {
+        id: 'MSS-201',
+        category: 'Резка и сварка',
+        title: 'Плазменная резка металла с ЧПУ',
+        price: 140,
+        unit: 'п.м.',
+        tolerance: '±0.3 мм',
+        materials: 'Сталь 3, 09Г2С, Hardox, нержавейка',
+        leadtime: 'от 1 дня',
+        shortDesc: 'Раскрой листового металлопроката толщиной от 2 до 40 мм. Изготовление закладных, фланцев и косынок.',
+        specs: [
+          'Размер стола раскроя: 2000 × 6000 мм',
+          'Толщина реза конструкционной стали: до 40 мм',
+          'Оптимизация раскладки листа (nesting) для экономии металла',
+          'Возможна резка из материала заказчика или со склада'
+        ]
+      },
+      {
+        id: 'MSS-202',
+        category: 'Резка и сварка',
+        title: 'Сварка аргоном (TIG) и полуавтоматом',
+        price: 1600,
+        unit: 'н/ч',
+        tolerance: 'ГОСТ 5264',
+        materials: 'Алюминий, нержавейка, черная сталь',
+        leadtime: 'от 1 дня',
+        shortDesc: 'Ответственные сварные швы для промышленных узлов, баков, рам, трубопроводов и корпусов оборудования.',
+        specs: [
+          'Аттестованные сварщики с опытом работы на ответственных узлах',
+          'Сварка алюминиевых сплавов и пищевой нержавейки',
+          'Зачистка, пассивация швов и контроль герметичности',
+          'Сборка и сварка в кондукторах для серийных изделий'
+        ]
+      },
+      {
+        id: 'MSS-203',
+        category: 'Резка и сварка',
+        title: 'Изготовление нестандартных металлоконструкций',
+        price: 95000,
+        unit: 'тонна',
+        tolerance: '±1.0 мм',
+        materials: 'Сталь 3, 09Г2С, профильная труба',
+        leadtime: 'от 5 дней',
+        shortDesc: 'Производство рам, станин, площадок обслуживания, бункеров и промышленной оснастки под ключ.',
+        specs: [
+          'Разработка КМД по техническому заданию заказчика',
+          'Заготовительный участок, сварка, пескоструйная обработка',
+          'Порошковая или промышленная полиуретановая покраска',
+          'Контрольная сборка перед отгрузкой'
+        ]
+      },
+      {
+        id: 'MSS-301',
+        category: 'Ремонт и изготовление',
+        title: 'Восстановление посадочных мест валов и отверстий',
+        price: 3500,
+        unit: 'узел',
+        tolerance: 'H7 / k6',
+        materials: 'Сталь 40Х, 45, чугун',
+        leadtime: 'от 2 дней',
+        shortDesc: 'Наплавка, проточка, расточка и шлифовка изношенных шеек валов, корпусов подшипников и проушин.',
+        specs: [
+          'Восстановление соосности посадочных отверстий',
+          'Износостойкая наплавка с последующей мехобработкой',
+          'Восстановление шпоночных пазов и резьбовых участков',
+          'Гарантия на геометрию и биение'
+        ]
+      },
+      {
+        id: 'MSS-302',
+        category: 'Ремонт и изготовление',
+        title: 'Изготовление шестерен, вал-шестерен и звездочек',
+        price: 4200,
+        unit: 'шт',
+        tolerance: '7–8 ст. точн.',
+        materials: 'Сталь 40Х, 18ХГТ, 20Х, бронза',
+        leadtime: 'от 4 дней',
+        shortDesc: 'Зубофрезерная обработка прямозубых и косозубых шестерен, шлицевых валов и приводных звездочек.',
+        specs: [
+          'Модуль зуба: от m=1 до m=12',
+          'Наружный диаметр заготовки: до 500 мм',
+          'Объемная закалка, цементация или ТВЧ до 55–60 HRC',
+          'Изготовление по сломанному образцу (импортозамещение)'
+        ]
+      },
+      {
+        id: 'MSS-303',
+        category: 'Ремонт и изготовление',
+        title: 'Ремонт ковшей и узлов спецтехники',
+        price: 6500,
+        unit: 'узел',
+        tolerance: '±0.05 мм',
+        materials: 'Hardox 450, 09Г2С, 40Х',
+        leadtime: 'от 3 дней',
+        shortDesc: 'Замена пальцев и втулок, восстановление проушин стрел, футеровка и усиление ковшей экскаваторов и погрузчиков.',
+        specs: [
+          'Изготовление каленых пальцев и бронзовых/стальных втулок',
+          'Расточно-наплавочные работы по проушинам',
+          'Замена режущих кромок и адаптеров из Hardox',
+          'Работа с техникой Komatsu, CAT, Hitachi, SDLG, JCB'
+        ]
+      },
+      {
+        id: 'MSS-401',
+        category: '3D-сканирование',
+        title: 'Высокоточное лазерное 3D-сканирование деталей',
+        price: 3800,
+        unit: 'деталь',
+        tolerance: '±0.02 мм',
+        materials: 'Любые металлы, пластики, литье',
+        leadtime: 'от 1 дня',
+        shortDesc: 'Оцифровка промышленных деталей, литейных форм и узлов сложной геометрии с получением точной STL-сетки.',
+        specs: [
+          'Точность метрологического лазерного 3D-сканера: 0.02 мм',
+          'Сканирование темных и блестящих металлических поверхностей',
+          'Выезд специалиста со сканером на предприятие заказчика',
+          'Карта отклонений (контроль геометрии с эталонной CAD-моделью)'
+        ]
+      },
+      {
+        id: 'MSS-402',
+        category: '3D-сканирование',
+        title: 'Реверс-инжиниринг и выпуск КД по ЕСКД',
+        price: 5500,
+        unit: 'модель',
+        tolerance: '±0.02 мм',
+        materials: 'STEP, IGES, DWG, PDF',
+        leadtime: 'от 2 дней',
+        shortDesc: 'Преобразование скана изношенной детали в твердотельную параметрическую 3D-модель и комплект рабочих чертежей.',
+        specs: [
+          'Восстановление номинальных размеров и компенсация износа',
+          'Подбор посадок, допусков и марки материала',
+          'Готовая 3D-модель для загрузки в CAM-систему станка ЧПУ',
+          'Оформление чертежей по ГОСТ / ЕСКД'
+        ]
+      },
+      {
+        id: 'MSS-501',
+        category: '3D-печать',
+        title: '3D-печать композитами с углеволокном (PA12-CF / PEEK)',
+        price: 45,
+        unit: 'см³',
+        tolerance: '±0.1 мм',
+        materials: 'PA12-CF, PEEK, PETG-CF, ABS-Pro',
+        leadtime: 'от 1 дня',
+        shortDesc: 'Изготовление высокопрочных функциональных деталей, термостойких изоляторов, крыльчаток и сборочной оснастки.',
+        specs: [
+          'Термостойкость деталей из PA12-CF до 160°C, PEEK до 250°C',
+          'Область печати: до 400 × 400 × 400 мм',
+          'Высокая жесткость и малый вес (замена алюминия в ряде узлов)',
+          'Постобработка, установка резьбовых латунных вставок'
+        ]
+      },
+      {
+        id: 'MSS-502',
+        category: '3D-печать',
+        title: 'Прототипирование корпусов и литейных моделей',
+        price: 30,
+        unit: 'см³',
+        tolerance: '±0.15 мм',
+        materials: 'ABS, ASA, фотополимер, выжигаемые смолы',
+        leadtime: 'от 1 дня',
+        shortDesc: 'Быстрое создание проверочных макетов перед запуском в металл, а также мастер-моделей для литья.',
+        specs: [
+          'Проверка собираемости узла до фрезеровки дорогой заготовки',
+          'Гладкая поверхность при фотополимерной SLA-печати',
+          'Мелкосерийная печать корпусов электроники и датчиков',
+          'Срочное изготовление за 24 часа'
+        ]
+      }
+    ];
+
+    /* Оптовые тарифы */
+    const WHOLESALE_TIERS = [
+      { id: 'base', name: 'Разовый заказ', desc: 'Базовая цена прайса', discount: 0 },
+      { id: 'small', name: 'Мелкий опт', desc: 'От 50 000 ₽', discount: 0.10 },
+      { id: 'large', name: 'Крупный опт', desc: 'От 250 000 ₽', discount: 0.20 },
+      { id: 'contract', name: 'Контрактное пр-во', desc: 'Регулярные серии', discount: 0.28 },
+    ];
+
+    /* Реквизиты предприятия (демо Новосибирск) */
+    const COMPANY_REQUISITES = [
+      { label: 'Полное наименование', value: 'Общество с ограниченной ответственностью «МеталлСибСервис»' },
+      { label: 'Сокращенное наименование', value: 'ООО «МеталлСибСервис»' },
+      { label: 'ИНН / КПП', value: '5404318920 / 540401001' },
+      { label: 'ОГРН', value: '1225400048192' },
+      { label: 'ОКПО / ОКВЭД', value: '74920184 / 25.62 (Обработка металлических изделий механическая)' },
+      { label: 'Система налогообложения', value: 'ОСНО (с НДС 20%)' },
+      { label: 'Электронный документооборот (ЭДО)', value: 'Контур.Диадок, СБИС' },
+      { label: 'Юридический и фактический адрес', value: '630108, г. Новосибирск, ул. Станционная, д. 60/1, производственный корпус 3' },
+      { label: 'Режим работы производства и офиса', value: 'Пн–Пт: 08:00–18:00 (НСК), Сб–Вс: по согласованию' },
+      { label: 'Расчетный счет (Р/с)', value: '40702810944050031842' },
+      { label: 'Банк', value: 'СИБИРСКИЙ БАНК ПАО СБЕРБАНК г. Новосибирск' },
+      { label: 'БИК / Корр. счет (К/с)', value: '045004641 / 30101810500000000641' },
+      { label: 'Генеральный директор', value: 'Соколов Андрей Викторович (действует на основании Устава)' },
+      { label: 'Отдел продаж и технологи', value: '+7 (383) 209-45-18 · info@metallsibservis.ru' }
+    ];
+
+    /* ---------------------------------------------------------
+       2. СОСТОЯНИЕ ПРИЛОЖЕНИЯ
+       --------------------------------------------------------- */
+    let currentPage = 'home';
+    let currentCatalogCategory = 'Все услуги';
+    let currentTierId = 'base';
+    let kpCart = {}; // { [serviceId]: qty }
+    let uploadedFiles = [];
+
+    /* Форматирование валюты */
+    function formatRub(num) {
+      return new Intl.NumberFormat('ru-RU').format(Math.round(num)) + ' ₽';
+    }
+
+    /* ---------------------------------------------------------
+       3. НАВИГАЦИЯ SPA
+       --------------------------------------------------------- */
+    function navigateTo(pageId) {
+      currentPage = pageId;
+      document.querySelectorAll('.page-view').forEach(el => el.classList.remove('active'));
+      const target = document.getElementById('page-' + pageId);
+      if (target) target.classList.add('active');
+
+      // Подсветка активного пункта в шапке
+      document.querySelectorAll('[data-nav]').forEach(btn => {
+        const isActive = btn.getAttribute('data-nav') === pageId;
+        btn.classList.toggle('bg-white/10', isActive);
+        btn.classList.toggle('text-white', isActive);
+        btn.classList.toggle('text-gray-300', !isActive);
+      });
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      // Обновление данных при переходе
+      if (pageId === 'catalog') renderCatalog();
+      if (pageId === 'price') renderPricePage();
+      if (pageId === 'kp') renderKPCart();
+      if (pageId === 'company') renderCompanyCard();
+
+      // Повторный запуск observer для reveal-элементов
+      setTimeout(initScrollReveal, 60);
+    }
+
+    function openCatalogCategory(category) {
+      currentCatalogCategory = category;
+      navigateTo('catalog');
+    }
+
+    function goToReviews() {
+      if (currentPage !== 'home') {
+        navigateTo('home');
+        setTimeout(() => {
+          document.getElementById('reviews-section')?.scrollIntoView({ behavior: 'smooth' });
+        }, 250);
+      } else {
+        document.getElementById('reviews-section')?.scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+
+    function toggleMobileMenu() {
+      const menu = document.getElementById('mobile-menu');
+      const iconOpen = document.getElementById('menu-icon-open');
+      const iconClose = document.getElementById('menu-icon-close');
+      const isHidden = menu.classList.contains('hidden');
+      menu.classList.toggle('hidden', !isHidden);
+      iconOpen.classList.toggle('hidden', isHidden);
+      iconClose.classList.toggle('hidden', !isHidden);
+    }
+
+    /* ---------------------------------------------------------
+       4. КОРЗИНА / СМЕТА КП
+       --------------------------------------------------------- */
+    function addToKP(serviceId, delta = 1) {
+      const current = kpCart[serviceId] || 0;
+      const next = Math.max(0, current + delta);
+      if (next === 0) {
+        delete kpCart[serviceId];
+      } else {
+        kpCart[serviceId] = next;
+      }
+      updateKPBadges();
+      if (currentPage === 'price') renderPriceTable();
+      if (currentPage === 'kp') renderKPCart();
+      if (delta > 0) {
+        const srv = SERVICES.find(s => s.id === serviceId);
+        if (srv) showToast(`Добавлено в КП: ${srv.title}`);
+      }
+    }
+
+    function updateKPBadges() {
+      const totalItems = Object.values(kpCart).reduce((acc, v) => acc + v, 0);
+      const navBadge = document.getElementById('nav-kp-badge');
+      const mobileBadge = document.getElementById('mobile-kp-badge');
+
+      [navBadge, mobileBadge].forEach(badge => {
+        if (!badge) return;
+        badge.textContent = totalItems;
+        badge.classList.toggle('hidden', totalItems === 0);
+      });
+      updateWholesaleBar();
+    }
+
+    function getActiveTier() {
+      return WHOLESALE_TIERS.find(t => t.id === currentTierId) || WHOLESALE_TIERS[0];
+    }
+
+    function calculateCartTotals() {
+      const tier = getActiveTier();
+      let baseSum = 0;
+      let count = 0;
+      for (const [id, qty] of Object.entries(kpCart)) {
+        const srv = SERVICES.find(s => s.id === id);
+        if (srv) {
+          baseSum += srv.price * qty;
+          count += qty;
+        }
+      }
+      const discountSum = baseSum * tier.discount;
+      const finalSum = baseSum - discountSum;
+      return { count, baseSum, discountSum, finalSum, tier };
+    }
+
+    /* ---------------------------------------------------------
+       5. СТРАНИЦА КАТАЛОГА
+       --------------------------------------------------------- */
+    const CATALOG_CATEGORIES = [
+      'Все услуги',
+      'Металлообработка ЧПУ',
+      'Резка и сварка',
+      'Ремонт и изготовление',
+      '3D-сканирование',
+      '3D-печать'
+    ];
+
+    function renderCatalogTabs() {
+      const container = document.getElementById('catalog-tabs');
+      container.innerHTML = CATALOG_CATEGORIES.map(cat => {
+        const active = cat === currentCatalogCategory;
+        return `
+          <button onclick="setCatalogCategory('${cat}')"
+                  class="px-4 py-2 rounded font-mono text-xs uppercase tracking-wide transition-all border ${
+                    active
+                      ? 'bg-graphite-900 text-white border-graphite-900'
+                      : 'bg-white text-gray-600 border-concrete-300 hover:border-plasma-500 hover:text-graphite-900'
+                  }">
+            ${cat}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function setCatalogCategory(cat) {
+      currentCatalogCategory = cat;
+      renderCatalog();
+    }
+
+    function resetCatalogFilters() {
+      currentCatalogCategory = 'Все услуги';
+      document.getElementById('catalog-search').value = '';
+      renderCatalog();
+    }
+
+    function renderCatalog() {
+      renderCatalogTabs();
+      const query = (document.getElementById('catalog-search')?.value || '').trim().toLowerCase();
+      const filtered = SERVICES.filter(s => {
+        const matchCat = currentCatalogCategory === 'Все услуги' || s.category === currentCatalogCategory;
+        const matchQuery = !query ||
+          s.title.toLowerCase().includes(query) ||
+          s.id.toLowerCase().includes(query) ||
+          s.materials.toLowerCase().includes(query);
+        return matchCat && matchQuery;
+      });
+
+      const grid = document.getElementById('catalog-grid');
+      const empty = document.getElementById('catalog-empty');
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+
+      empty.classList.add('hidden');
+      grid.innerHTML = filtered.map(s => `
+        <div class="industrial-card bg-white rounded border border-concrete-300 p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="font-mono text-[11px] font-semibold px-2 py-0.5 rounded bg-graphite-900 text-white">${s.id}</span>
+              <span class="font-mono text-[11px] text-plasma-500 font-medium">${s.category}</span>
+            </div>
+            <h3 class="font-display font-bold text-xl uppercase text-graphite-900 leading-snug mb-2">
+              ${s.title}
+            </h3>
+            <p class="text-sm text-gray-600 leading-relaxed mb-4">
+              ${s.shortDesc}
+            </p>
+            <div class="space-y-1.5 text-xs font-mono text-gray-600 bg-concrete-100 p-3 rounded border border-concrete-200 mb-4">
+              <div class="flex justify-between"><span class="text-gray-400">Точность:</span><span class="text-graphite-900 font-semibold">${s.tolerance}</span></div>
+              <div class="flex justify-between"><span class="text-gray-400">Срок:</span><span class="text-graphite-900 font-semibold">${s.leadtime}</span></div>
+              <div class="truncate"><span class="text-gray-400">Материалы:</span> <span class="text-graphite-900">${s.materials}</span></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-baseline justify-between pb-3 mb-3 border-b border-concrete-200">
+              <span class="text-xs text-gray-500">Ориентировочно</span>
+              <span class="font-mono font-bold text-lg text-graphite-900">от ${formatRub(s.price)} <span class="text-xs font-normal text-gray-500">/ ${s.unit}</span></span>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="openServiceModal('${s.id}')" class="flex-1 py-2.5 rounded bg-concrete-100 hover:bg-concrete-200 border border-concrete-300 text-graphite-900 font-mono text-xs font-semibold uppercase transition-colors">
+                Подробнее
+              </button>
+              <button onclick="addToKP('${s.id}', 1)" class="flex-1 py-2.5 rounded bg-plasma-500 hover:bg-plasma-600 text-white font-mono text-xs font-semibold uppercase transition-colors active:scale-95">
+                + В КП
+              </button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    /* Модальное окно услуги */
+    function openServiceModal(serviceId) {
+      const s = SERVICES.find(item => item.id === serviceId);
+      if (!s) return;
+      document.getElementById('modal-code').textContent = `${s.id} // ${s.category}`;
+      document.getElementById('modal-title').textContent = s.title;
+      document.getElementById('modal-desc').textContent = s.shortDesc;
+      document.getElementById('modal-price').textContent = `от ${formatRub(s.price)} / ${s.unit}`;
+      document.getElementById('modal-tolerance').textContent = s.tolerance;
+      document.getElementById('modal-leadtime').textContent = s.leadtime;
+      document.getElementById('modal-specs').innerHTML = s.specs.map(sp =>
+        `<li class="flex items-start gap-2"><span class="text-plasma-500 font-mono font-bold">+</span><span>${sp}</span></li>`
+      ).join('');
+      const addBtn = document.getElementById('modal-add-btn');
+      addBtn.onclick = () => {
+        addToKP(s.id, 1);
+        closeServiceModal();
+      };
+      document.getElementById('service-modal').classList.remove('hidden');
+    }
+
+    function closeServiceModal() {
+      document.getElementById('service-modal').classList.add('hidden');
+    }
+
+    /* ---------------------------------------------------------
+       6. СТРАНИЦА ОПТОВОГО ПРАЙС-ЛИСТА
+       --------------------------------------------------------- */
+    function renderPricePage() {
+      renderWholesaleTiers();
+      renderPriceTable();
+      updateWholesaleBar();
+    }
+
+    function renderWholesaleTiers() {
+      const container = document.getElementById('wholesale-tiers');
+      container.innerHTML = WHOLESALE_TIERS.map(t => {
+        const active = t.id === currentTierId;
+        return `
+          <button onclick="setWholesaleTier('${t.id}')"
+                  class="text-left p-3.5 rounded border transition-all ${
+                    active
+                      ? 'bg-graphite-900 text-white border-graphite-900 shadow-md'
+                      : 'bg-concrete-100 text-graphite-900 border-concrete-300 hover:border-plasma-500'
+                  }">
+            <div class="flex items-center justify-between">
+              <span class="font-display font-semibold uppercase tracking-wide text-sm">${t.name}</span>
+              <span class="font-mono text-xs font-bold px-1.5 py-0.5 rounded ${
+                active ? 'bg-plasma-500 text-white' : 'bg-white text-plasma-500 border border-concrete-300'
+              }">${t.discount === 0 ? 'База' : '-' + Math.round(t.discount * 100) + '%'}</span>
+            </div>
+            <div class="font-mono text-[11px] mt-1 ${active ? 'text-gray-400' : 'text-gray-500'}">${t.desc}</div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function setWholesaleTier(tierId) {
+      currentTierId = tierId;
+      renderPricePage();
+      const tier = getActiveTier();
+      showToast(`Тариф прайса: ${tier.name}`);
+    }
+
+    function renderPriceTable() {
+      const query = (document.getElementById('price-search')?.value || '').trim().toLowerCase();
+      const cat = document.getElementById('price-category-filter')?.value || 'Все';
+      const tier = getActiveTier();
+
+      const filtered = SERVICES.filter(s => {
+        const matchCat = cat === 'Все' || s.category === cat;
+        const matchQuery = !query || s.title.toLowerCase().includes(query) || s.id.toLowerCase().includes(query);
+        return matchCat && matchQuery;
+      });
+
+      const tbody = document.getElementById('price-table-body');
+      tbody.innerHTML = filtered.map(s => {
+        const discounted = Math.round(s.price * (1 - tier.discount));
+        const qty = kpCart[s.id] || 0;
+        return `
+          <tr class="hover:bg-concrete-100/80 transition-colors">
+            <td class="py-3.5 px-4 font-mono text-xs font-semibold text-graphite-900 whitespace-nowrap">${s.id}</td>
+            <td class="py-3.5 px-4">
+              <div class="font-medium text-graphite-900">${s.title}</div>
+              <div class="font-mono text-[11px] text-gray-500">${s.category} · ${s.tolerance}</div>
+            </td>
+            <td class="py-3.5 px-3 text-center font-mono text-xs text-gray-600">${s.unit}</td>
+            <td class="py-3.5 px-3 text-center font-mono text-xs text-gray-600 whitespace-nowrap">${s.leadtime}</td>
+            <td class="py-3.5 px-4 text-right font-mono text-xs ${tier.discount > 0 ? 'line-through text-gray-400' : 'text-graphite-900 font-semibold'} whitespace-nowrap">
+              ${formatRub(s.price)}
+            </td>
+            <td class="py-3.5 px-4 text-right font-mono text-sm font-bold text-plasma-600 bg-plasma-500/5 whitespace-nowrap">
+              ${formatRub(discounted)}
+            </td>
+            <td class="py-3.5 px-4 no-print">
+              <div class="flex items-center justify-center gap-1.5">
+                <button onclick="addToKP('${s.id}', -1)" class="w-7 h-7 rounded bg-concrete-200 hover:bg-graphite-900 hover:text-white font-mono font-bold transition-colors">−</button>
+                <span class="w-8 text-center font-mono text-xs font-bold">${qty}</span>
+                <button onclick="addToKP('${s.id}', 1)" class="w-7 h-7 rounded bg-plasma-500 hover:bg-plasma-600 text-white font-mono font-bold transition-colors">+</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function updateWholesaleBar() {
+      const { count, discountSum, finalSum } = calculateCartTotals();
+      const countEl = document.getElementById('bar-count');
+      const totalEl = document.getElementById('bar-total');
+      const savingsWrap = document.getElementById('bar-savings-wrap');
+      const savingsEl = document.getElementById('bar-savings');
+
+      if (countEl) countEl.textContent = count;
+      if (totalEl) totalEl.textContent = formatRub(finalSum);
+      if (savingsWrap && savingsEl) {
+        savingsWrap.classList.toggle('hidden', discountSum <= 0);
+        savingsEl.textContent = formatRub(discountSum);
+      }
+    }
+
+    /* Реальный экспорт прайса в CSV (с UTF-8 BOM для корректного открытия в Excel) */
+    function exportPriceCSV() {
+      const tier = getActiveTier();
+      const headers = ['Артикул', 'Категория', 'Наименование', 'Ед. изм.', 'Срок', 'Базовая цена (руб)', `Цена (${tier.name}, руб)`];
+      const rows = SERVICES.map(s => [
+        s.id,
+        s.category,
+        `"${s.title.replace(/"/g, '""')}"`,
+        s.unit,
+        s.leadtime,
+        s.price,
+        Math.round(s.price * (1 - tier.discount))
+      ]);
+      const csvContent = '\uFEFF' + [headers.join(';'), ...rows.map(r => r.join(';'))].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `MetallSibServis_Price_${tier.id}_2026.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showToast('Прайс-лист выгружен в CSV');
+    }
+
+    /* ---------------------------------------------------------
+       7. СТРАНИЦА ЗАПРОСА КП
+       --------------------------------------------------------- */
+    function renderKPCart() {
+      const container = document.getElementById('kp-cart-items');
+      const { baseSum, discountSum, finalSum, tier } = calculateCartTotals();
+
+      document.getElementById('kp-tier-label').textContent = `${tier.name} ${tier.discount > 0 ? '(-' + Math.round(tier.discount * 100) + '%)' : ''}`;
+      document.getElementById('kp-subtotal').textContent = formatRub(baseSum);
+      document.getElementById('kp-discount').textContent = discountSum > 0 ? '-' + formatRub(discountSum) : '0 ₽';
+      document.getElementById('kp-total').textContent = formatRub(finalSum);
+
+      const entries = Object.entries(kpCart);
+      if (entries.length === 0) {
+        container.innerHTML = `
+          <div class="p-5 rounded bg-graphite-800/70 border border-dashed border-white/15 text-center">
+            <p class="text-sm text-gray-300 mb-1">Позиции из каталога пока не выбраны</p>
+            <p class="text-xs text-gray-500">Вы можете отправить заявку напрямую по чертежу или добавить услуги из каталога/прайса.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = entries.map(([id, qty]) => {
+        const s = SERVICES.find(item => item.id === id);
+        if (!s) return '';
+        const unitPrice = Math.round(s.price * (1 - tier.discount));
+        return `
+          <div class="p-3.5 rounded bg-graphite-800 border border-white/10 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="font-mono text-[11px] text-plasma-400">${s.id}</div>
+              <div class="text-sm font-medium text-white truncate">${s.title}</div>
+              <div class="font-mono text-xs text-gray-400 mt-0.5">${formatRub(unitPrice)} × ${qty} ${s.unit}</div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button onclick="addToKP('${s.id}', -1)" class="w-7 h-7 rounded bg-graphite-700 hover:bg-plasma-500 text-white font-mono text-xs">−</button>
+              <span class="w-6 text-center font-mono text-xs font-bold">${qty}</span>
+              <button onclick="addToKP('${s.id}', 1)" class="w-7 h-7 rounded bg-graphite-700 hover:bg-plasma-500 text-white font-mono text-xs">+</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /* Drag & Drop загрузка файлов */
+    function initDropZone() {
+      const dz = document.getElementById('drop-zone');
+      if (!dz) return;
+      ['dragenter', 'dragover'].forEach(evt => {
+        dz.addEventListener(evt, e => {
+          e.preventDefault();
+          dz.classList.add('border-plasma-500', 'bg-plasma-500/10');
+        });
+      });
+      ['dragleave', 'drop'].forEach(evt => {
+        dz.addEventListener(evt, e => {
+          e.preventDefault();
+          dz.classList.remove('border-plasma-500', 'bg-plasma-500/10');
+        });
+      });
+      dz.addEventListener('drop', e => {
+        if (e.dataTransfer?.files?.length) {
+          handleFilesSelect(e.dataTransfer.files);
+        }
+      });
+    }
+
+    function handleFilesSelect(fileList) {
+      Array.from(fileList).forEach(file => {
+        uploadedFiles.push({ name: file.name, size: (file.size / 1024).toFixed(1) + ' КБ' });
+      });
+      renderUploadedFiles();
+      showToast(`Прикреплено файлов: ${fileList.length}`);
+    }
+
+    function removeUploadedFile(index) {
+      uploadedFiles.splice(index, 1);
+      renderUploadedFiles();
+    }
+
+    function renderUploadedFiles() {
+      const list = document.getElementById('kp-file-list');
+      list.innerHTML = uploadedFiles.map((f, idx) => `
+        <li class="flex items-center justify-between px-3 py-2 rounded bg-concrete-100 border border-concrete-200 font-mono text-xs">
+          <span class="truncate text-graphite-900">${f.name} <span class="text-gray-400">(${f.size})</span></span>
+          <button type="button" onclick="removeUploadedFile(${idx})" class="text-red-600 hover:text-red-800 font-bold ml-2">✕</button>
+        </li>
+      `).join('');
+    }
+
+    function submitKPForm(e) {
+      e.preventDefault();
+      const name = document.getElementById('kp-name').value.trim();
+      const company = document.getElementById('kp-company').value.trim() || 'Не указана';
+      const phone = document.getElementById('kp-phone').value.trim();
+      const email = document.getElementById('kp-email').value.trim();
+      const task = document.getElementById('kp-task').value;
+      const material = document.getElementById('kp-material').value;
+      const volume = document.getElementById('kp-volume').value;
+      const urgency = document.getElementById('kp-urgency').value;
+
+      const orderNum = 'КП-2026-' + String(Math.floor(1000 + Math.random() * 9000));
+      const { count, finalSum } = calculateCartTotals();
+
+      document.getElementById('kp-order-number').textContent = orderNum;
+      document.getElementById('kp-success-summary').innerHTML = `
+        <div><span class="text-gray-500">Заказчик:</span> ${name} (${company})</div>
+        <div><span class="text-gray-500">Контакты:</span> ${phone} · ${email}</div>
+        <div><span class="text-gray-500">Задача:</span> ${task} · ${material}</div>
+        <div><span class="text-gray-500">Партия / Срок:</span> ${volume} · ${urgency}</div>
+        <div><span class="text-gray-500">Файлов прикреплено:</span> ${uploadedFiles.length}</div>
+        <div><span class="text-gray-500">Позиций из прайса:</span> ${count} (ориентировочно ${formatRub(finalSum)})</div>
+      `;
+
+      document.getElementById('kp-form-container').classList.add('hidden');
+      document.getElementById('kp-success-screen').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showToast(`Заявка ${orderNum} успешно отправлена`);
+    }
+
+    function resetKPForm() {
+      document.getElementById('kp-form').reset();
+      uploadedFiles = [];
+      renderUploadedFiles();
+      document.getElementById('kp-success-screen').classList.add('hidden');
+      document.getElementById('kp-form-container').classList.remove('hidden');
+    }
+
+    /* ---------------------------------------------------------
+       8. СТРАНИЦА КАРТОЧКИ ПРЕДПРИЯТИЯ
+       --------------------------------------------------------- */
+    function renderCompanyCard() {
+      const container = document.getElementById('company-fields-list');
+      container.innerHTML = COMPANY_REQUISITES.map((item, i) => `
+        <div class="px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-concrete-100/60 transition-colors">
+          <div class="sm:w-1/3 font-mono text-xs uppercase text-gray-500">${item.label}</div>
+          <div class="sm:w-2/3 flex items-center justify-between gap-3">
+            <span class="text-sm font-medium text-graphite-900 font-mono">${item.value}</span>
+            <button onclick="copyText('${item.value.replace(/'/g, "\\'")}', '${item.label}')"
+                    class="no-print shrink-0 px-2.5 py-1 rounded bg-concrete-100 hover:bg-graphite-900 hover:text-white border border-concrete-300 font-mono text-[11px] transition-colors">
+              Копировать
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function copyText(text, label = 'Текст') {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(`Скопировано: ${label}`);
+      } catch (err) {
+        showToast('Не удалось скопировать');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function copyAllRequisites() {
+      const fullText = COMPANY_REQUISITES.map(r => `${r.label}: ${r.value}`).join('\n');
+      copyText(fullText, 'Все реквизиты предприятия');
+    }
+
+    function downloadCompanyTXT() {
+      const fullText = 'КАРТОЧКА ПРЕДПРИЯТИЯ — ООО «МеталлСибСервис»\n' +
+        '==================================================\n\n' +
+        COMPANY_REQUISITES.map(r => `${r.label}: ${r.value}`).join('\n');
+      const blob = new Blob([fullText], { type: 'text/plain;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'Kartochka_MetallSibServis.txt';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Карточка предприятия (.TXT) скачана');
+    }
+
+    /* ---------------------------------------------------------
+       9. TOAST-УВЕДОМЛЕНИЯ И SCROLL REVEAL
+       --------------------------------------------------------- */
+    function showToast(message) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = 'pointer-events-auto px-4 py-3 rounded bg-graphite-900 text-white border-l-4 border-plasma-500 shadow-xl font-mono text-xs flex items-center gap-2 transition-all duration-300 translate-y-2 opacity-0';
+      toast.innerHTML = `<span class="text-plasma-500 font-bold">✓</span><span>${message}</span>`;
+      container.appendChild(toast);
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 2600);
+    }
+
+    function initScrollReveal() {
+      const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+          }
+        });
+      }, { threshold: 0.1 });
+
+      document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+    }
+
+    /* ---------------------------------------------------------
+       10. HERO CANVAS: ИНЖЕНЕРНАЯ СЕТКА + ЛУЧ ПЛАЗМЕННОЙ РЕЗКИ
+       --------------------------------------------------------- */
+    function initHeroCanvas() {
+      const canvas = document.getElementById('hero-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let w, h;
+      let progress = 0;
+
+      function resize() {
+        w = canvas.width = canvas.offsetWidth;
+        h = canvas.height = canvas.offsetHeight;
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      function draw() {
+        ctx.clearRect(0, 0, w, h);
+
+        // Инженерная сетка
+        const step = 48;
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.045)';
+        ctx.lineWidth = 1;
+        for (let x = 0; x < w; x += step) {
+          ctx.beginPath();
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, h);
+          ctx.stroke();
+        }
+        for (let y = 0; y < h; y += step) {
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(w, y);
+          ctx.stroke();
+        }
+
+        // Контур технической детали справа (фланец с отверстиями)
+        const cx = w > 900 ? w * 0.78 : w * 0.85;
+        const cy = h * 0.48;
+        const radius = Math.min(w, h) * 0.28;
+
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius * 0.45, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Бегущий плазменный луч по окружности
+        progress += 0.012;
+        const angle = progress % (Math.PI * 2);
+        const px = cx + Math.cos(angle) * radius;
+        const py = cy + Math.sin(angle) * radius;
+
+        // Горящий след реза
+        ctx.strokeStyle = 'rgba(255, 77, 0, 0.75)';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, angle - 0.85, angle);
+        ctx.stroke();
+
+        // Мягкое свечение в точке реза
+        const grad = ctx.createRadialGradient(px, py, 2, px, py, 34);
+        grad.addColorStop(0, 'rgba(255, 160, 80, 1)');
+        grad.addColorStop(0.35, 'rgba(255, 77, 0, 0.55)');
+        grad.addColorStop(1, 'rgba(255, 77, 0, 0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(px, py, 34, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Ядро луча
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath();
+        ctx.arc(px, py, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        requestAnimationFrame(draw);
+      }
+      draw();
+    }
+
+    /* ---------------------------------------------------------
+       ИНИЦИАЛИЗАЦИЯ ПРИ ЗАГРУЗКЕ
+       --------------------------------------------------------- */
+    window.addEventListener('load', () => {
+      initHeroCanvas();
+      initDropZone();
+      initScrollReveal();
+      renderCatalog();
+      renderPricePage();
+      renderKPCart();
+      renderCompanyCard();
+      updateKPBadges();
+
+      // Подсветка активной вкладки "Главная"
+      document.querySelector('[data-nav="home"]')?.classList.add('bg-white/10', 'text-white');
+    });
+  </script>
+</body>
+</html>
